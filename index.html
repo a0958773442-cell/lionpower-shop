@@ -1290,7 +1290,7 @@
             <div class="spec-item"><div class="spec-num">02</div><div><strong>長度與重量</strong><span>33.5 吋、34 吋；棒球棒約 830–900g，壘球棒可選 670–720g。</span></div></div>
             <div class="spec-item"><div class="spec-num">03</div><div><strong>握把造型</strong><span>大喇叭型、小喇叭型、傳統握把型。</span></div></div>
             <div class="spec-item"><div class="spec-num">04</div><div><strong>配重與塗裝</strong><span>平衡型、微重頭、重頭；黑色、原木色及多色客製。</span></div></div>
-            <div class="spec-item"><div class="spec-num">05</div><div><strong>售價</strong><span>單支參考售價 NT$3,600，特殊客製依規格另行確認。</span></div></div>
+            <div class="spec-item"><div class="spec-num">05</div><div><strong>售價</strong><span>標準版 NT$3,600／支，彩繪版 NT$3,800／支；特殊客製依規格另行確認。</span></div></div>
           </div>
         </div>
       </div>
@@ -1317,7 +1317,7 @@
       <div class="wrap">
         <div class="section-head">
           <div><div class="kicker">ORDER BUILDER</div><h2>建立你的球棒規格</h2></div>
-          <p>可先勾選棒球棒或壘球棒、球棒款式、規格與色卡顏色，並填寫姓名、電話、郵遞區號、縣市、鄉鎮市區及詳細地址；所有資料會自動顯示在訂購內容中，並可直接開啟 Gmail 寄送至 anjuheng@gmail.com。</p>
+          <p>可先勾選棒球棒或壘球棒、球棒版本、款式、規格與色卡顏色，並填寫姓名、電話、郵遞區號、縣市、鄉鎮市區及詳細地址；所有資料會自動顯示在訂購內容中，並可直接開啟 Gmail 寄送至 anjuheng@gmail.com。</p>
         </div>
         <div class="order-wrap">
           <form id="batForm" class="card" onsubmit="return false;">
@@ -1327,6 +1327,27 @@
                 <option>原木專業楓木棒</option><option>紫電楓木壘球棒</option><option>海洋藍能量系列</option><option>宇宙機甲魚雷系列</option><option>紫電 PRO 系列</option><option>烈焰紅半塗裝系列</option><option>彩色原木握把系列</option><option>彩色黑色握把系列</option>
               </select>
             </label>
+            <fieldset class="full" style="border:0;padding:0;margin:0;min-width:0">
+              <legend style="font-size:13px;color:#e8caa7;font-weight:700;margin-bottom:8px">球棒版本（請勾選）</legend>
+              <div class="choice-grid type-choice-grid">
+                <label class="visual-choice type-choice">
+                  <input type="radio" name="versionChoice" value="標準版球棒" checked>
+                  <span class="visual-check" aria-hidden="true">✓</span>
+                  <span>
+                    <strong>標準版球棒</strong>
+                    <small>NT$3,600／支</small>
+                  </span>
+                </label>
+                <label class="visual-choice type-choice">
+                  <input type="radio" name="versionChoice" value="彩繪版球棒">
+                  <span class="visual-check" aria-hidden="true">✓</span>
+                  <span>
+                    <strong>彩繪版球棒</strong>
+                    <small>NT$3,800／支</small>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
             <label class="full">球棒種類（請勾選）
               <select id="type" class="hidden-choice-select" aria-hidden="true" tabindex="-1">
                 <option selected>棒球棒</option>
@@ -1613,7 +1634,7 @@
 
   <script>
     const ids = ["model","type","length","weight","balance","grip","color","qty","name","phone","addressPostal","addressCity","addressDistrict","addressDetail","note"];
-    const unitPrice = 3600;
+    const unitPrices = {"標準版球棒": 3600, "彩繪版球棒": 3800};
     const el = id => document.getElementById(id);
     const galleryCards = Array.from(document.querySelectorAll(".gallery-card"));
     const galleryChoices = Array.from(document.querySelectorAll(".gallery-choice"));
@@ -1622,6 +1643,7 @@
     const summaryPanel = document.querySelector(".summary");
     const colorRadios = Array.from(document.querySelectorAll('input[name="colorChoice"]'));
     const typeChoiceRadios = Array.from(document.querySelectorAll('input[name="typeChoice"]'));
+    const versionChoiceRadios = Array.from(document.querySelectorAll('input[name="versionChoice"]'));
     const weightChoicesPanel = el("weightChoices");
     const weightHint = el("weightHint");
 
@@ -1743,6 +1765,8 @@
     function updateSummary(){
       const completeAddress = composeAddress();
       const qty = Math.max(1, parseInt(el("qty").value || "1",10));
+      const version = versionChoiceRadios.find(radio => radio.checked)?.value || "標準版球棒";
+      const unitPrice = unitPrices[version];
       const total = unitPrice * qty;
       const selectedColor = getSelectedColorRadio();
       const colorHex = selectedColor?.dataset.hex || "";
@@ -1753,6 +1777,7 @@
 `LION POWER 球棒訂購規格
 收件信箱：anjuheng@gmail.com
 展示款式：${el("model").value}
+球棒版本：${version}
 球棒種類：${el("type").value}
 長度：${el("length").value}
 重量：${el("weight").value}
@@ -1789,6 +1814,8 @@
       el(id).addEventListener("input", updateSummary);
       el(id).addEventListener("change", updateSummary);
     });
+
+    versionChoiceRadios.forEach(radio => radio.addEventListener("change", updateSummary));
 
     colorRadios.forEach(radio => {
       radio.addEventListener("change", () => {
